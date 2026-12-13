@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f7a4a">
 <title>Lista de Compras</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -19,14 +19,13 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
-body.sh{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.15}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--info);outline-offset:2px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
-.wrap{max-width:720px;margin:0 auto;padding:0 12px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
 /* barra superior */
 .top{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;min-height:56px;display:flex;align-items:center;gap:4px;padding:env(safe-area-inset-top) 6px 0 4px}
 .ib{border:0;background:transparent;color:inherit;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
@@ -66,69 +65,42 @@ body.open .scrim{opacity:1;pointer-events:auto}
 .box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .box h2{font-size:17px;margin-bottom:8px}
 .pn{display:grid;gap:12px;padding:14px 0 120px}
-#lista{padding-bottom:130px}
 .empty{padding:36px 10px;text-align:center;color:var(--mut)}
 .empty b{display:block;font-size:40px;margin-bottom:4px}
 .mut{color:var(--mut);font-size:13px}
 /* adicionar */
-/* resumo do topo */
-.hd{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 14px;margin:12px 0 4px}
-.hd>div:first-child{flex:1}.hd b{font:700 18px/1.2 "Inter Tight",sans-serif;display:block}.hd small{font-size:13px;color:var(--mut)}
-.hd .prog{width:110px;height:8px;border-radius:4px}
-.inst{display:flex;align-items:center;gap:10px;background:var(--soft);border:1px solid light-dark(#bfe3cf,#24533a);border-radius:14px;padding:8px 6px 8px 12px;margin:12px 0 0;font-size:14px}
-.inst>span{flex:1;line-height:1.3}.inst b{display:block;font-size:15px}
-.inst .x{width:36px;height:36px}
-.prog{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;width:90px;flex:none}
-.sum{display:none}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.add{position:sticky;top:56px;z-index:10;background:var(--bg);padding:12px 0 8px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 76px 48px;gap:6px}
+.addf .ib{background:var(--g);color:#fff;width:48px;height:48px;border-radius:12px}
+.addf .inp{min-height:48px}
+.addx{display:flex;gap:6px;margin-top:6px;align-items:center}
+.addx .sel{min-height:38px;font-size:14px;width:auto;flex:1;max-width:220px}
+.sum{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:6px}
+.sum b{color:var(--ink)}
+.prog{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;width:90px;flex:none}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
 /* sugestões */
 .sug{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.sug::-webkit-scrollbar{display:none}
 .sug button{flex:none;border:1px dashed var(--ln);background:var(--card);border-radius:999px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
 .sug button:hover{border-color:var(--g);color:var(--g)}
 /* lista */
-.grp{display:flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;color:var(--mut);padding:14px 2px 8px;position:sticky;top:calc(56px + env(safe-area-inset-top));z-index:5;background:var(--bg)}
+.grp{display:flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;color:var(--mut);margin:14px 2px 6px}
 .grp span{margin-left:auto;font-weight:500}
-.it{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--ln);border-radius:12px;margin-bottom:6px;padding:0 0 0 2px;transition:opacity .2s;-webkit-user-select:none;user-select:none}
+.it{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--ln);border-radius:12px;margin-bottom:6px;padding:2px 2px 2px 4px;transition:opacity .2s}
 .ck{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;flex:none;border-radius:10px}
 .ck i{width:26px;height:26px;border-radius:8px;border:2px solid light-dark(#b9cbc0,#3b5a4a);display:grid;place-items:center;transition:.15s}
 .ck i svg{width:18px;height:18px;opacity:0;color:#fff}
 .it.on .ck i{background:var(--ok);border-color:var(--ok)}.it.on .ck i svg{opacity:1}
-.itb{flex:1;border:0;background:transparent;text-align:left;padding:6px 2px;min-height:50px;display:flex;flex-direction:column;justify-content:center}
+.itb{flex:1;border:0;background:transparent;text-align:left;padding:6px 4px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
 .itb b{font-weight:600;font-size:16px;overflow-wrap:anywhere}
 .itb small{font-size:12px;color:var(--mut)}
 .it.on .itb b{text-decoration:line-through;color:var(--mut)}
 .it.on{opacity:.75}
 .qt{font:600 13px/1 Inter,sans-serif;background:var(--soft);color:light-dark(var(--g),#8ee6b8);border-radius:999px;padding:6px 10px;white-space:nowrap;flex:none}
-.x{border:0;background:transparent;width:40px;height:44px;border-radius:10px;font-size:22px;color:light-dark(#a3b3aa,#5c7568);flex:none}
+.x{border:0;background:transparent;width:40px;height:40px;border-radius:10px;font-size:22px;color:var(--mut);flex:none}
 .x:hover{background:light-dark(#fdecea,#3a1a17);color:var(--bad)}
 .cart{margin-top:18px;border-top:2px dashed var(--ln);padding-top:4px}
-.fab{white-space:nowrap;position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 6px 18px rgba(0,0,0,.22);border-radius:16px;min-height:56px;padding:0 18px;font-size:15px}
-@media(min-width:900px){body.open .fab{left:296px}}
-.fabs{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:26;display:flex;flex-direction:column;align-items:center;gap:14px}
-.fab2{width:58px;height:58px;border-radius:18px;border:0;background:var(--g2);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}
-.fab2:active{transform:scale(.93)}
-.fab2 svg{width:26px;height:26px}
-.fab2.mini{width:46px;height:46px;border-radius:14px;background:var(--card);color:light-dark(var(--g),#8ee6b8);border:1px solid var(--ln)}
-.fab2.mini svg{width:22px;height:22px}
-/* folha de adicionar */
-.shbg{position:fixed;inset:0;z-index:45;background:rgba(5,20,12,.45);opacity:0;pointer-events:none;transition:opacity .2s}
-body.sh .shbg{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-radius:22px 22px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.25);max-width:640px;margin:0 auto;display:grid;gap:10px;max-height:92vh;overflow-y:auto}
-body.sh .sheet{transform:none}
-.grab{width:40px;height:5px;border-radius:3px;background:var(--ln);margin:4px auto 0}
-.shh{display:flex;align-items:center}.shh h2{flex:1;font-size:19px}
-.af{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}
-.af .inp{min-height:52px;font-size:17px;border-radius:14px}
-.mic{width:52px;height:52px;border-radius:14px;border:1px solid var(--ln);background:var(--soft);color:light-dark(var(--g),#8ee6b8);display:grid;place-items:center}
-.mic svg{width:24px;height:24px}
-.mic.on,.fab2.on{background:var(--bad);color:#fff;border-color:var(--bad);animation:pu 1.2s infinite}
-@keyframes pu{0%{box-shadow:0 0 0 0 rgba(217,68,58,.5)}100%{box-shadow:0 0 0 16px rgba(217,68,58,0)}}
-.af2{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px}
-.af2 .inp,.af2 .sel{min-height:44px;font-size:15px}
-.vz{background:var(--bg);border:1px dashed var(--bad);border-radius:12px;padding:10px 12px;font-size:15px;min-height:44px}
-.vz em{font-style:normal;color:var(--bad);font-weight:600;margin-right:6px}
-.sheet .sug{flex-wrap:wrap;overflow:visible;max-height:128px;overflow-y:auto}
-.sheet .btn.pri{min-height:50px;font-size:16px;border-radius:14px}
-.dica{font-size:12px;color:var(--mut);text-align:center;margin:0}
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:999px;min-height:52px;padding:0 22px;font-size:16px}
+@media(min-width:900px){body.open .fab{left:calc(50% + 140px)}}
 /* histórico */
 .kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kp{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
@@ -157,7 +129,7 @@ dialog h2{font-size:19px}
 dialog .row{justify-content:flex-end}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lnkbox{display:flex;gap:6px}.lnkbox .inp{font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:light-dark(#0f2219,#e4f2ea);color:light-dark(#fff,#0f2219);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:light-dark(#0f2219,#e4f2ea);color:light-dark(#fff,#0f2219);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
 .toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{border:0;background:transparent;color:light-dark(#7dffb8,var(--g));font-weight:700;padding:4px}
 .warnbox{border-color:var(--warn);background:light-dark(#fff8e8,#2a2008);font-size:14px}
@@ -178,16 +150,22 @@ dialog .row{justify-content:flex-end}
     <a href="#historico" data-v="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Histórico<em id="nh"></em></a>
     <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
   </nav>
-  <div class="sec" id="navInst" hidden><button class="btn pri" style="width:100%" id="navInstB">📲 Instalar o app</button></div>
   <div class="sec"><h4>Tema</h4><div class="seg" id="tema"><button data-t="auto">Auto</button><button data-t="light">Claro</button><button data-t="dark">Escuro</button></div></div>
   <div class="sfoot" id="sfoot"></div>
 </aside>
 
 <div class="app">
 <main class="wrap" id="v-lista">
-  <div class="inst" id="inst" hidden><span><b>📲 Instalar como aplicativo</b>Ícone na tela inicial, abre em tela cheia</span><button class="btn pri sm" id="instOk">Instalar</button><button class="x" id="instX" aria-label="Dispensar">×</button></div>
-  <div class="hd" id="hd" hidden></div>
-  <div class="sum" id="sum"></div>
+  <div class="add">
+    <form class="addf" id="addf" autocomplete="off">
+      <input class="inp" id="nome" list="dl" placeholder="Adicionar item…" aria-label="Nome do item" enterkeyhint="done">
+      <input class="inp" id="qtd" placeholder="Qtd" aria-label="Quantidade" inputmode="text">
+      <button class="ib" aria-label="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </form>
+    <datalist id="dl"></datalist>
+    <div class="addx"><select class="sel" id="cat" aria-label="Categoria"></select><span class="sp"></span><div class="sum" id="sum"></div></div>
+  </div>
+  <div class="sug" id="sug"></div>
   <div id="lista"></div>
 </main>
 <main class="wrap" id="v-historico" hidden><div class="pn" id="hist"></div></main>
@@ -195,25 +173,6 @@ dialog .row{justify-content:flex-end}
 </div>
 
 <button class="btn pri fab" id="fin" hidden>✓ Finalizar compra</button>
-<div class="fabs" id="fabs">
-  <button class="fab2 mini" id="fabMic" aria-label="Adicionar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-  <button class="fab2" id="fabAdd" aria-label="Adicionar item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/><path d="M12 8v7M8.5 11.5h7"/></svg></button>
-</div>
-<div class="shbg" id="shbg"></div>
-<section class="sheet" id="sheet" aria-label="Adicionar item" aria-hidden="true">
-  <div class="grab"></div>
-  <div class="shh"><h2>Adicionar item</h2><button class="x" id="shX" aria-label="Fechar">×</button></div>
-  <form class="af" id="addf" autocomplete="off">
-    <input class="inp" id="nome" list="dl" placeholder="O que precisa comprar?" aria-label="Nome do item" enterkeyhint="send" autocapitalize="sentences">
-    <button type="button" class="mic" id="mic" aria-label="Falar os itens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-  </form>
-  <datalist id="dl"></datalist>
-  <div class="vz" id="vz" hidden><em>● Ouvindo…</em><span id="vzT">fale os itens, ex.: "2 quilos de arroz, leite e 6 ovos"</span></div>
-  <div class="af2"><input class="inp" id="qtd" placeholder="Qtd" aria-label="Quantidade" form="addf"><select class="sel" id="cat" aria-label="Categoria"></select></div>
-  <button class="btn pri" form="addf">Adicionar</button>
-  <div class="sug" id="sug"></div>
-  <p class="dica">🎤 Toque no microfone e fale vários itens de uma vez: <i>"arroz, 2 litros de leite e meia dúzia de ovos"</i></p>
-</section>
 <div class="toast" id="toast"><span></span><button hidden>Desfazer</button></div>
 
 <dialog id="dNome"><form method="dialog">
@@ -221,12 +180,6 @@ dialog .row{justify-content:flex-end}
   <p class="mut" style="margin:0">Assim cada um vê quem adicionou ou pegou cada item.</p>
   <input class="inp" id="nNome" required maxlength="30" placeholder="Ex.: Matheus">
   <div class="row"><button class="btn pri" value="ok">Salvar</button></div>
-</form></dialog>
-
-<dialog id="dInst"><form method="dialog">
-  <h2>Instalar o app</h2>
-  <div id="instTxt"></div>
-  <div class="row"><button class="btn pri" value="ok">Entendi</button></div>
 </form></dialog>
 
 <dialog id="dEdit"><form method="dialog">
@@ -315,7 +268,7 @@ if(CLOUD){
   db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
   const base=db.collection('listas').doc(LIST),ci=base.collection('itens'),ch=base.collection('historico');
   base.set({ativo:Date.now()},{merge:true}).catch(()=>{});
-  store.add=o=>{const r=ci.doc();r.set(o).catch(e=>toast('Erro: '+e.message));return Promise.resolve(r.id)};
+  store.add=o=>ci.add(o);
   store.upd=(id,p)=>ci.doc(id).update(p);
   store.del=id=>ci.doc(id).delete();
   store.restore=o=>{const {id,...r}=o;return ci.doc(id).set(r)};
@@ -328,7 +281,7 @@ if(CLOUD){
   const ld=()=>{itens=LS.j('itens',[]);hist=LS.j('hist',[]).sort((a,b)=>b.data-a.data);rebuildLearn()};
   const sv=()=>{LS.sj('itens',itens);LS.sj('hist',hist);rebuildLearn();render()};
   ld();fromCache=false;
-  store.add=async o=>{const id=uid(16);itens.push({id,...o});sv();return id};
+  store.add=async o=>{itens.push({id:uid(16),...o});sv()};
   store.upd=async(id,p)=>{const x=itens.find(i=>i.id===id);if(x)Object.assign(x,p);sv()};
   store.del=async id=>{itens=itens.filter(i=>i.id!==id);sv()};
   store.restore=async o=>{itens.push(o);sv()};
@@ -380,108 +333,17 @@ let catManual=false;
 fCat.innerHTML=catOpts('outros');
 fNome.addEventListener('input',()=>{if(!catManual)fCat.value=guess(fNome.value);const f=freq.find(x=>norm(x.nome)===norm(fNome.value));if(f&&!fQtd.value&&f.qtd)fQtd.placeholder=f.qtd;else fQtd.placeholder='Qtd'});
 fCat.addEventListener('change',()=>catManual=true);
-async function addItem(nome,qtd,cat,quiet){
-  nome=cap(nome);if(!nome)return null;
+async function addItem(nome,qtd,cat){
+  nome=cap(nome);if(!nome)return;
   const ex=itens.find(i=>norm(i.nome)===norm(nome));
-  if(ex){if(ex.feito)store.upd(ex.id,{feito:false,feitoPor:null});if(qtd&&qtd!==ex.qtd)store.upd(ex.id,{qtd});if(!quiet)toast(`"${ex.nome}" já está na lista`);return null}
+  if(ex){if(ex.feito)await store.upd(ex.id,{feito:false,feitoPor:null});if(qtd&&qtd!==ex.qtd)await store.upd(ex.id,{qtd});toast(`"${ex.nome}" já está na lista`);return}
   cat=cat||guess(nome);
   if(cat!==guess(nome)){learned[norm(nome)]=cat;LS.sj('cats',learned)}
-  return store.add({nome,qtd:qtd||'',cat,obs:'',feito:false,por:ME,em:Date.now()});
+  await store.add({nome,qtd:qtd||'',cat,obs:'',feito:false,por:ME,em:Date.now()});
 }
 $('#addf').onsubmit=e=>{e.preventDefault();const n=fNome.value.trim();if(!n){fNome.focus();return}
   addItem(n,fQtd.value.trim(),fCat.value).catch(er=>toast('Erro: '+er.message));
   fNome.value='';fQtd.value='';fQtd.placeholder='Qtd';catManual=false;fCat.value='outros';fNome.focus()};
-
-
-/* ---------- folha de adicionar (balão) ---------- */
-const sheet=$('#sheet');
-const shOpen=()=>document.body.classList.contains('sh');
-function abrirFolha(foco=true){
-  if(!shOpen()){document.body.classList.add('sh');sheet.setAttribute('aria-hidden','false');history.pushState({sh:1},'')}
-  if(foco)setTimeout(()=>fNome.focus(),60);
-}
-function fecharFolha(fromPop){
-  if(!shOpen())return;
-  pararVoz();document.body.classList.remove('sh');sheet.setAttribute('aria-hidden','true');fNome.blur();
-  if(!fromPop&&history.state?.sh)history.back();
-}
-addEventListener('popstate',()=>{if(shOpen())fecharFolha(true)});
-$('#fabAdd').onclick=()=>abrirFolha(true);
-$('#shX').onclick=$('#shbg').onclick=()=>fecharFolha();
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&shOpen())fecharFolha()});
-// arrastar a folha para baixo fecha
-{let y0=null;sheet.addEventListener('touchstart',e=>{if(e.target.closest('.grab,.shh'))y0=e.touches[0].clientY},{passive:true});
- sheet.addEventListener('touchmove',e=>{if(y0==null)return;const d=Math.max(0,e.touches[0].clientY-y0);sheet.style.transition='none';sheet.style.transform=`translateY(${d}px)`},{passive:true});
- sheet.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;sheet.style.transition='';sheet.style.transform='';if(d>90)fecharFolha()})}
-// mantém a folha acima do teclado (iPhone)
-if(window.visualViewport){const vv=visualViewport,aj=()=>{const kb=Math.max(0,innerHeight-vv.height-vv.offsetTop);sheet.style.bottom=kb+'px'};vv.addEventListener('resize',aj);vv.addEventListener('scroll',aj)}
-
-/* ---------- adicionar por voz ---------- */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const NUM={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezoito:18,vinte:20,trinta:30,meio:.5,meia:.5};
-const UNI=[[/^(quilos?|kilos?|kg|quilogramas?|kgs)$/,'kg'],[/^(gramas?|g|gr)$/,'g'],[/^(litros?|l|lt)$/,'L'],[/^(ml|mililitros?)$/,'ml'],[/^(caixas?|cx|caixinhas?)$/,'cx'],[/^(pacotes?|pct|pacotinhos?)$/,'pct'],[/^(latas?|latinhas?)$/,'lata'],[/^(garrafas?)$/,'garrafa'],[/^(unidades?|un|und)$/,'un'],[/^(duzias?)$/,'dz'],[/^(fardos?)$/,'fardo'],[/^(sacos?|saquinhos?)$/,'saco'],[/^(potes?)$/,'pote'],[/^(bandejas?)$/,'bandeja'],[/^(macos?)$/,'maço'],[/^(rolos?)$/,'rolo'],[/^(vidros?)$/,'vidro'],[/^(cachos?)$/,'cacho'],[/^(peças?|pecas?)$/,'peça'],[/^(fatias?)$/,'fatia']];
-const FILL=/^(e|de|do|da|dos|das|o|a|os|as|um pouco de|comprar|compra|preciso de|preciso|precisa|precisamos|adicionar|adiciona|adicione|coloca|colocar|coloque|bota|botar|põe|por|pôr|anota|anotar|tambem|também|mais|uns|umas|algum|alguma|alguns|algumas)\s+/i;
-function parseVoz(txt){
-  const out=[];
-  String(txt).replace(/\b(e também|e tambem|também|tambem|depois|aí|ai|né)\b/gi,',').split(/\s*(?:,|;|\.|\be\b(?=\s))\s*/i).forEach(raw=>{
-    let t=raw.trim().replace(/\s+/g,' ');if(!t)return;
-    for(let i=0;i<4;i++){const t2=t.replace(FILL,'');if(t2===t)break;t=t2}
-    let w=t.split(' '),n=null,u='';
-    const m=w[0]&&w[0].match(/^(\d+(?:[.,]\d+)?)([a-zA-Z]*)$/);
-    if(m){n=parseFloat(m[1].replace(',','.'));w.shift();if(m[2])w.unshift(m[2])}
-    else if(w.length>1&&NUM[norm(w[0])]!=null){n=NUM[norm(w[0])];w.shift()}
-    if(n!=null&&w.length>1){const k=norm(w[0]);const un=UNI.find(([r])=>r.test(k));if(un){u=un[1];w.shift()}
-      if(u==='dz'&&n===.5){n=6;u=''}else if(u==='dz'){n=n*12;u=''}}
-    if(n!=null&&w.length>1&&/^(e meio|e meia)$/.test(norm(w.slice(0,2).join(' ')))){n+=.5;w.splice(0,2)}
-    while(w.length>1&&/^(de|do|da|dos|das)$/i.test(w[0]))w.shift();
-    const nome=w.join(' ').trim();if(!nome||nome.length<2)return;
-    const ns=n==null?'':String(n).replace('.',',');
-    out.push({nome,qtd:n==null||(n===1&&!u)?'':(u?`${ns} ${u}`:ns)});
-  });
-  return out;
-}
-let rec=null;
-function setMic(on){$('#mic').classList.toggle('on',on);$('#fabMic').classList.toggle('on',on);$('#vz').hidden=!on&&!$('#vz').dataset.keep}
-function pararVoz(){if(rec){try{rec.abort()}catch(e){}rec=null;setMic(false)}}
-function ouvir(){
-  if(!SR){toast('Este navegador não aceita voz. Use o Chrome.');return}
-  if(rec){rec.stop();return}
-  const r=rec=new SR();r.lang='pt-BR';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-  let txt='';
-  $('#vzT').textContent='fale os itens, ex.: "2 quilos de arroz, leite e 6 ovos"';$('#vz').querySelector('em').textContent='● Ouvindo…';
-  setMic(true);navigator.vibrate?.(20);
-  r.onresult=e=>{txt=[...e.results].map(x=>x[0].transcript).join(' ');$('#vzT').textContent=txt};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Libere o microfone para o site nas permissões do navegador');else if(e.error==='no-speech')toast('Não ouvi nada. Toque no 🎤 e fale de novo');else if(e.error==='network')toast('A voz precisa de internet');else if(e.error!=='aborted')toast('Erro na voz: '+e.error)};
-  r.onend=async()=>{if(rec===r)rec=null;setMic(false);
-    const lst=parseVoz(txt);if(!lst.length)return;
-    const ids=[];for(const it of lst){const id=await addItem(it.nome,it.qtd,null,true);if(id)ids.push(id)}
-    const nomes=lst.map(i=>cap(i.nome)+(i.qtd?` (${i.qtd})`:'')).join(', ');
-    toast(ids.length?`🎤 ${ids.length===1?'Adicionado':'Adicionados'}: ${nomes}`:`Já estavam na lista: ${nomes}`,ids.length?()=>ids.forEach(id=>store.del(id)):null);
-  };
-  try{r.start()}catch(e){rec=null;setMic(false);toast('Não consegui abrir o microfone')}
-}
-$('#mic').onclick=ouvir;
-$('#fabMic').onclick=()=>{abrirFolha(false);ouvir()};
-if(!SR){$('#mic').hidden=true;$('#fabMic').hidden=true;$('.dica').hidden=true;$('.af').style.gridTemplateColumns='1fr'}
-
-/* ---------- instalar como app ---------- */
-let instEvt=null;
-const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function showInst(){const pode=!standalone();$('#navInst').hidden=!pode;$('#inst').hidden=!pode||!!LS.get('instX','')||!(instEvt||isIOS||/android/i.test(navigator.userAgent))}
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;showInst()});
-addEventListener('appinstalled',()=>{instEvt=null;LS.set('instX','1');showInst();toast('App instalado! Procure o ícone "Compras" na tela inicial')});
-async function instalar(){
-  if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>({}));instEvt=null;if(r.outcome==='accepted')LS.set('instX','1');showInst();return}
-  $('#instTxt').innerHTML=isIOS
-   ?`<ol style="margin:0;padding-left:20px;line-height:1.7"><li>Abra este link no <b>Safari</b></li><li>Toque no botão <b>Compartilhar</b> (quadrado com seta ↑)</li><li>Escolha <b>Adicionar à Tela de Início</b></li><li>Toque em <b>Adicionar</b></li></ol>`
-   :`<ol style="margin:0;padding-left:20px;line-height:1.7"><li>No Chrome, toque no menu <b>⋮</b> (canto de cima)</li><li>Escolha <b>Instalar app</b> (ou <b>Adicionar à tela inicial → Instalar</b>)</li><li>Confirme em <b>Instalar</b></li></ol><p class="mut">Se você já tinha criado um atalho antes, apague o antigo da tela inicial para não ficar com dois.</p>`;
-  $('#dInst').showModal();
-}
-$('#instOk').onclick=$('#navInstB').onclick=instalar;
-$('#instX').onclick=()=>{LS.set('instX','1');showInst()};
-matchMedia('(display-mode: standalone)').addEventListener?.('change',showInst);
-showInst();
 
 /* ---------- ações nos itens ---------- */
 $('#lista').addEventListener('click',e=>{
@@ -532,10 +394,10 @@ function renderLista(){
     h+=`<div class="grp">${CAT[k].e} ${CAT[k].n}<span>${by[k].length}</span></div>`+by[k].map(itemHTML).join('');
   });
   if(feitos.length)h+=`<div class="cart"><div class="grp">🛒 No carrinho<span>${feitos.length}</span></div>${feitos.map(itemHTML).join('')}</div>`;
-  if(!itens.length)h=`<div class="empty"><b>🛒</b>Lista vazia.<br>Toque no <b>balão verde</b> aqui embaixo para adicionar,<br>ou no 🎤 para falar os itens.</div>`;
+  if(!itens.length)h=`<div class="empty"><b>🛒</b>Lista vazia.<br>Adicione o primeiro item aí em cima.${hist.length?'<br>Ou toque numa sugestão.':''}</div>`;
   $('#lista').innerHTML=h;
   const tot=itens.length,ok=feitos.length;
-  $('#hd').hidden=!tot;$('#hd').innerHTML=tot?`<div><b>${tot-ok} ${tot-ok===1?'item falta':'itens faltam'}</b><small>${ok} de ${tot} no carrinho</small></div><div class="prog"><i style="width:${ok/tot*100}%"></i></div>`:'';
+  $('#sum').innerHTML=tot?`<span><b>${ok}</b>/${tot}</span><div class="prog"><i style="width:${tot?ok/tot*100:0}%"></i></div>`:'';
   const on=new Set(itens.map(i=>norm(i.nome)));
   $('#sug').innerHTML=freq.map((f,i)=>on.has(norm(f.nome))?'':`<button data-i="${i}">+ ${esc(f.nome)}</button>`).filter(Boolean).slice(0,15).join('');
   $('#dl').innerHTML=freq.slice(0,200).map(f=>`<option value="${esc(f.nome)}">`).join('');
@@ -609,16 +471,14 @@ async function compartilhar(){
 }
 $('#share').onclick=compartilhar;
 
-function render(){const v=view();$('#fabs').hidden=v!=='lista';if(v==='lista')renderLista();else{$('#fin').hidden=true;if(v==='historico')renderHist();else if(v==='ajustes'&&!document.activeElement?.closest('#aj'))renderAjustes()}
+function render(){const v=view();if(v==='lista')renderLista();else{$('#fin').hidden=true;if(v==='historico')renderHist();else if(v==='ajustes'&&!document.activeElement?.closest('#aj'))renderAjustes()}
   $('#nl').textContent=itens.filter(i=>!i.feito).length||'';$('#nh').textContent=hist.length||'';
   $('#sfoot').textContent=CLOUD?'Sincronizado com o Firebase':'Salvo só neste aparelho';}
 
 /* ---------- início ---------- */
 if(!ME){const d=$('#dNome');d.showModal();d.addEventListener('close',()=>{const v=$('#nNome').value.trim();ME=v||'Eu';LS.set('nome',ME);render()});d.addEventListener('cancel',e=>e.preventDefault())}
 if(innerWidth>=900)document.body.classList.add('open');
-const atalho=location.hash;if(atalho==='#add'||atalho==='#voz')history.replaceState(null,'',location.pathname+'#lista');
 net();go();
-if(atalho==='#add')setTimeout(()=>abrirFolha(true),300);else if(atalho==='#voz')setTimeout(()=>{abrirFolha(false);ouvir()},300);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
