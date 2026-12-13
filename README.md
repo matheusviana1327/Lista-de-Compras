@@ -9,6 +9,9 @@ Mesma estrutura do app *Chamada*: um único `index.html`, instalável no celular
 - **Tempo real**: o que um adiciona ou marca aparece no celular do outro na hora, com o nome de quem adicionou ou pegou o item.
 - **Funciona sem internet** dentro do mercado: as mudanças ficam guardadas no celular e sincronizam quando o sinal volta.
 - **Marcar no carrinho** → **Finalizar compra**: os itens marcados vão para o histórico (com total pago e mercado, ambos opcionais). Os não marcados continuam na lista.
+- **Valor de cada produto**: ao colocar no carrinho, o app pergunta quanto custou (dá para pular, ou tocar em "+ R$" depois). A soma aparece no carrinho e já preenche o total ao finalizar.
+- **Quanto durou**: quando um produto já comprado volta para a lista, o app mostra há quantos dias foi a última compra ("durou 12 dias").
+- **Produtos**: custo médio, último preço, menor e maior preço, total gasto, duração média e uma lista do que "pode estar acabando".
 - **Histórico**: compras passadas, gasto por mês, itens mais comprados e o botão "Repetir itens na lista".
 - **Sugestões rápidas**: os itens que vocês mais compram aparecem como botões para adicionar com um toque.
 - **Backup**: exporta um arquivo `.json` (dá para salvar direto no Google Drive pelo menu de compartilhar do celular) e importa de volta.
