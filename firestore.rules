@@ -1,5 +1,5 @@
 rules_version = '2';
-service cloud_firestore {
+service cloud.firestore {
   match /databases/{database}/documents {
     // Cada lista vive em /listas/{codigo}. O código (12 caracteres aleatórios)
     // funciona como a "chave": só quem tem o link consegue abrir.
