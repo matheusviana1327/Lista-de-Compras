@@ -16,6 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f3f7f4,#0a1410);--card:light-dark(#fff,#111f19);--ink:light-dark(#0f2219,#e4f2ea);--mut:light-dark(#5f7368,#93ab9e);--ln:light-dark(#e1eae4,#1f3229);--g:#0f7a4a;--g2:#22a06b;--ok:light-dark(#0f7a4a,#3fcf8e);--bad:light-dark(#d9443a,#ff7a6b);--warn:light-dark(#b87300,#f3b13b);--info:light-dark(#2563c9,#6ea2ff);--soft:light-dark(#e6f4ec,#14301f)}
+:root{--nav:0px}
+@media(max-width:899px){:root{--nav:calc(64px + env(safe-area-inset-bottom))}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -32,6 +34,16 @@ button{cursor:pointer}
 .ib{border:0;background:transparent;color:inherit;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
 .ib:hover{background:rgba(255,255,255,.14)}
 .ib svg{width:24px;height:24px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:28;background:var(--card);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -2px 12px light-dark(rgba(15,34,25,.06),rgba(0,0,0,.3))}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;text-decoration:none;color:var(--mut);font-size:12px;font-weight:600;position:relative;-webkit-tap-highlight-color:transparent}
+.bnav a i{width:60px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+.bnav a svg{width:22px;height:22px}
+.bnav a.on{color:var(--ink)}.bnav a.on i{background:var(--soft);color:light-dark(var(--g),#8ee6b8)}
+.bnav a.on svg{stroke-width:2.4}
+.bnav em{position:absolute;top:2px;left:calc(50% + 8px);font-style:normal;font-size:10px;font-weight:700;line-height:1;background:var(--g2);color:#fff;border-radius:999px;padding:3px 5px;min-width:16px;text-align:center}
+.bnav em:empty{display:none}
+@media(min-width:900px){.bnav{display:none}}
+@media(max-width:899px){#menu,.side,.scrim{display:none!important}.top{padding-left:16px}}
 .top h1{font-size:18px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .net{font-size:12px;opacity:.9;white-space:nowrap;display:flex;align-items:center;gap:6px;padding-right:4px}
 .net i{width:8px;height:8px;border-radius:50%;background:#7dffb8;display:inline-block}
@@ -65,8 +77,8 @@ body.open .scrim{opacity:1;pointer-events:auto}
 .lbl{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 .box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px}
 .box h2{font-size:17px;margin-bottom:8px}
-.pn{display:grid;gap:12px;padding:14px 0 120px}
-#lista{padding-bottom:130px}
+.pn{display:grid;gap:12px;padding:14px 0 calc(40px + var(--nav))}
+#lista{padding-bottom:calc(130px + var(--nav))}
 .empty{padding:36px 10px;text-align:center;color:var(--mut)}
 .empty b{display:block;font-size:40px;margin-bottom:4px}
 .mut{color:var(--mut);font-size:13px}
@@ -119,9 +131,9 @@ body.open .scrim{opacity:1;pointer-events:auto}
 .ph{list-style:none;margin:0;padding:0 14px 12px;font-size:13px}.ph li{display:flex;gap:8px;padding:5px 0;border-top:1px solid var(--ln)}.ph li span{color:var(--mut)}.ph li b{margin-left:auto;font-variant-numeric:tabular-nums}
 .acab{display:grid;gap:6px}.acab div{display:flex;align-items:center;gap:8px;font-size:14px}.acab div span{flex:1}.acab small{color:var(--mut)}
 .tag2{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 7px;border-radius:999px;background:light-dark(#fff2d9,#3a2a08);color:light-dark(#8a5a00,#f3c56b)}
-.fab{white-space:nowrap;position:fixed;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 6px 18px rgba(0,0,0,.22);border-radius:16px;min-height:56px;padding:0 18px;font-size:15px}
+.fab{white-space:nowrap;position:fixed;left:16px;bottom:calc(16px + max(var(--nav),env(safe-area-inset-bottom)));z-index:25;box-shadow:0 6px 18px rgba(0,0,0,.22);border-radius:16px;min-height:56px;padding:0 18px;font-size:15px}
 @media(min-width:900px){body.open .fab{left:296px}}
-.fabs{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:26;display:flex;flex-direction:column;align-items:center;gap:14px}
+.fabs{position:fixed;right:16px;bottom:calc(16px + max(var(--nav),env(safe-area-inset-bottom)));z-index:26;display:flex;flex-direction:column;align-items:center;gap:14px}
 .fab2{width:58px;height:58px;border-radius:18px;border:0;background:var(--g2);color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .15s}
 .fab2:active{transform:scale(.93)}
 .fab2 svg{width:26px;height:26px}
@@ -175,7 +187,7 @@ dialog h2{font-size:19px}
 dialog .row{justify-content:flex-end}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .lnkbox{display:flex;gap:6px}.lnkbox .inp{font-size:13px}
-.toast{position:fixed;left:50%;bottom:calc(158px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:light-dark(#0f2219,#e4f2ea);color:light-dark(#fff,#0f2219);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
+.toast{position:fixed;left:50%;bottom:calc(150px + max(var(--nav),env(safe-area-inset-bottom)));transform:translateX(-50%) translateY(20px);background:light-dark(#0f2219,#e4f2ea);color:light-dark(#fff,#0f2219);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
 .toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .toast button{border:0;background:transparent;color:light-dark(#7dffb8,var(--g));font-weight:700;padding:4px}
 .warnbox{border-color:var(--warn);background:light-dark(#fff8e8,#2a2008);font-size:14px}
@@ -202,6 +214,7 @@ dialog .row{justify-content:flex-end}
   <div class="sfoot" id="sfoot"></div>
 </aside>
 
+<nav class="bnav" id="bnav" aria-label="Navegação"></nav>
 <div class="app">
 <main class="wrap" id="v-lista">
   <div class="inst" id="inst" hidden><span><b>📲 Instalar como aplicativo</b>Ícone na tela inicial, abre em tela cheia</span><button class="btn pri sm" id="instOk">Instalar</button><button class="x" id="instX" aria-label="Dispensar">×</button></div>
@@ -409,7 +422,9 @@ function toast(msg,undo){const t=$('#toast'),b=t.querySelector('button');t.first
 /* ---------- navegação ---------- */
 const view=()=>{const v=(location.hash||'#lista').slice(1);return ['lista','historico','produtos','ajustes'].includes(v)?v:'lista'};
 const TITLES={lista:'Lista de compras',historico:'Histórico',produtos:'Produtos',ajustes:'Ajustes'};
-function go(){const v=view();$$('main').forEach(m=>m.hidden=m.id!=='v-'+v);$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#ttl').textContent=TITLES[v];if(innerWidth<900)document.body.classList.remove('open');render();scrollTo(0,0)}
+$('#bnav').innerHTML=$$('.nav a').map(a=>`<a href="${a.getAttribute('href')}" data-v="${a.dataset.v}"><i>${a.querySelector('svg').outerHTML}</i><span>${a.childNodes[a.childNodes.length-(a.querySelector('em')?2:1)].textContent.trim()}</span><em></em></a>`).join('');
+function badges(){const b=v=>$(`.bnav a[data-v=${v}] em`);b('lista').textContent=itens.filter(i=>!i.feito).length||''}
+function go(){const v=view();$$('main').forEach(m=>m.hidden=m.id!=='v-'+v);$$('.nav a,.bnav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#ttl').textContent=TITLES[v];if(innerWidth<900)document.body.classList.remove('open');render();scrollTo(0,0)}
 addEventListener('hashchange',go);
 $('#menu').onclick=()=>document.body.classList.toggle('open');
 $('#close').onclick=$('#scrim').onclick=()=>document.body.classList.remove('open');
@@ -657,6 +672,8 @@ $('#prod').addEventListener('click',async e=>{const b=e.target.closest('[data-ad
 function renderAjustes(){
   $('#aj').innerHTML=`
   <div class="box"><h2>Seu nome</h2><div class="lnkbox"><input class="inp" id="aNome" value="${esc(ME)}" maxlength="30"><button class="btn pri" id="aNomeOk">Salvar</button></div></div>
+  <div class="box"><h2>Aparência</h2><div class="seg" id="aTema"><button data-t="auto">Automático</button><button data-t="light">Claro</button><button data-t="dark">Escuro</button></div></div>
+  ${standalone()?'':'<div class="box"><h2>Aplicativo</h2><p class="mut" style="margin-top:0">Instale para ter o ícone na tela inicial e abrir em tela cheia, como um app.</p><button class="btn pri" id="aInst">📲 Instalar o app</button></div>'}
   <div class="box"><h2>Valores</h2><label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="aPP" style="width:22px;height:22px" ${LS.get('pedePreco','1')==='1'?'checked':''}><span>Perguntar o valor quando marcar um item no carrinho</span></label></div>
   <div class="box"><h2>Compartilhar a lista</h2>
     ${CLOUD?`<p class="mut" style="margin-top:0">Mande este link para quem vai usar a lista junto com você. Quem abrir vê e edita a mesma lista, em tempo real.</p>
@@ -671,6 +688,8 @@ function renderAjustes(){
   </div>
   <div class="box"><h2>Sobre</h2><p class="mut" style="margin:0">Modo: <b>${CLOUD?'Nuvem (Firebase), tempo real':'Local'}</b><br>Código da lista: <code>${LIST}</code><br>${itens.length} itens na lista · ${hist.length} compras no histórico</p>
     ${CLOUD?'<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Entrar em outra lista</summary><div class="lnkbox" style="margin-top:8px"><input class="inp" id="aCod" placeholder="Cole o link ou o código"><button class="btn" id="aCodOk">Entrar</button></div></details>':''}</div>`;
+  $$('#aTema button').forEach(b=>{b.classList.toggle('on',b.dataset.t===LS.get('tema','auto'));b.onclick=()=>{setTema(b.dataset.t);$$('#aTema button').forEach(x=>x.classList.toggle('on',x===b))}});
+  if($('#aInst'))$('#aInst').onclick=instalar;
   $('#aPP').onchange=e=>{LS.set('pedePreco',e.target.checked?'1':'0');toast(e.target.checked?'Vai perguntar o valor ao marcar':'Não vai mais perguntar — use o "+ R$" no item')};
   $('#aNomeOk').onclick=()=>{const v=$('#aNome').value.trim();if(v){ME=v;LS.set('nome',v);toast('Nome salvo')}};
   if(CLOUD){
@@ -697,7 +716,7 @@ async function compartilhar(){
 $('#share').onclick=compartilhar;
 
 function render(){const v=view();$('#fabs').hidden=v!=='lista';if(v==='lista')renderLista();else{$('#fin').hidden=true;if(v==='historico')renderHist();else if(v==='produtos')renderProd();else if(v==='ajustes'&&!document.activeElement?.closest('#aj'))renderAjustes()}
-  $('#nl').textContent=itens.filter(i=>!i.feito).length||'';$('#nh').textContent=hist.length||'';
+  $('#nl').textContent=itens.filter(i=>!i.feito).length||'';$('#nh').textContent=hist.length||'';badges();
   $('#sfoot').textContent=CLOUD?'Sincronizado com o Firebase':'Salvo só neste aparelho';}
 
 /* ---------- início ---------- */
