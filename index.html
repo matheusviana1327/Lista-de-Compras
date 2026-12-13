@@ -531,7 +531,7 @@ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function showInst(){const pode=!standalone();$('#navInst').hidden=!pode;$('#inst').hidden=!pode||!!LS.get('instX','')||!(instEvt||isIOS||/android/i.test(navigator.userAgent))}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;showInst()});
-addEventListener('appinstalled',()=>{instEvt=null;LS.set('instX','1');showInst();toast('App instalado! Procure o ícone "Compras" na tela inicial')});
+addEventListener('appinstalled',()=>{instEvt=null;LS.set('instX','1');showInst();toast('Instalando… em 1–2 min o ícone "Compras" aparece na lista de apps (deslize a tela para cima)')});
 async function instalar(){
   if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>({}));instEvt=null;if(r.outcome==='accepted')LS.set('instX','1');showInst();return}
   $('#instTxt').innerHTML=isIOS
