@@ -12,6 +12,11 @@ Mesma estrutura do app *Chamada*: um único `index.html`, instalável no celular
 - **Valor de cada produto**: ao colocar no carrinho, o app pergunta quanto custou (dá para pular, ou tocar em "+ R$" depois). A soma aparece no carrinho e já preenche o total ao finalizar.
 - **Quanto durou**: quando um produto já comprado volta para a lista, o app mostra há quantos dias foi a última compra ("durou 12 dias").
 - **Produtos**: custo médio, último preço, menor e maior preço, total gasto, duração média e uma lista do que "pode estar acabando".
+- **Gastos** (controle financeiro do mês):
+  - **Fixos**: aluguel, luz, internet, assinaturas… cadastrados uma vez, aparecem todo mês para marcar como pagos, com aviso de vencimento. Contas de valor variável pedem o valor certo na hora de pagar.
+  - **Variáveis**: gasolina, farmácia, delivery… com data, categoria (escolhida sozinha pela descrição) e forma de pagamento.
+  - **Mercado**: as compras finalizadas na Lista entram sozinhas.
+  - Total do mês, previsto com as contas a pagar, comparação com o mês anterior e gasto por categoria.
 - **Histórico**: compras passadas, gasto por mês, itens mais comprados e o botão "Repetir itens na lista".
 - **Sugestões rápidas**: os itens que vocês mais compram aparecem como botões para adicionar com um toque.
 - **Backup**: exporta um arquivo `.json` (dá para salvar direto no Google Drive pelo menu de compartilhar do celular) e importa de volta.
