@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud_firestore {
+  match /databases/{database}/documents {
+    // Cada lista vive em /listas/{codigo}. O código (12 caracteres aleatórios)
+    // funciona como a "chave": só quem tem o link consegue abrir.
+    match /listas/{lista} {
+      allow read, write: if lista.size() >= 8 && lista.size() <= 32;
+      match /{doc=**} {
+        allow read, write: if lista.size() >= 8 && lista.size() <= 32;
+      }
+    }
+    // Nada fora de /listas pode ser lido ou listado.
+  }
+}

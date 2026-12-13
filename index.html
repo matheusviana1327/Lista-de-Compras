@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f7a4a">
+<title>Lista de Compras</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Compras">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f4,#0a1410);--card:light-dark(#fff,#111f19);--ink:light-dark(#0f2219,#e4f2ea);--mut:light-dark(#5f7368,#93ab9e);--ln:light-dark(#e1eae4,#1f3229);--g:#0f7a4a;--g2:#22a06b;--ok:light-dark(#0f7a4a,#3fcf8e);--bad:light-dark(#d9443a,#ff7a6b);--warn:light-dark(#b87300,#f3b13b);--info:light-dark(#2563c9,#6ea2ff);--soft:light-dark(#e6f4ec,#14301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.15}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+/* barra superior */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;min-height:56px;display:flex;align-items:center;gap:4px;padding:env(safe-area-inset-top) 6px 0 4px}
+.ib{border:0;background:transparent;color:inherit;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ib:hover{background:rgba(255,255,255,.14)}
+.ib svg{width:24px;height:24px}
+.top h1{font-size:18px;font-weight:600;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.net{font-size:12px;opacity:.9;white-space:nowrap;display:flex;align-items:center;gap:6px;padding-right:4px}
+.net i{width:8px;height:8px;border-radius:50%;background:#7dffb8;display:inline-block}
+.net.off i{background:#ffd36b}.net.sync i{background:#fff;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.3}}
+/* barra lateral */
+.side{position:fixed;z-index:40;top:0;bottom:0;left:0;width:280px;background:var(--card);border-right:1px solid var(--ln);display:flex;flex-direction:column;transform:translateX(-100%);transition:transform .22s ease;overflow-y:auto}
+body.open .side{transform:none}
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(5,20,12,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+body.open .scrim{opacity:1;pointer-events:auto}
+.shd{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 8px 10px 16px;background:linear-gradient(160deg,var(--g),var(--g2));color:#fff;min-height:56px}
+.shd span{font:700 15px/1.1 Inter,sans-serif;flex:1}
+.sec{padding:14px 16px;border-bottom:1px solid var(--ln)}
+.sec h4{margin:0 0 8px;font-size:12px;font-weight:600;color:var(--mut)}
+.nav a{display:flex;align-items:center;gap:10px;padding:0 12px;min-height:44px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600}
+.nav a.on{background:var(--soft);color:light-dark(var(--g),#8ee6b8)}
+.nav a svg{width:20px;height:20px;flex:none}
+.nav a em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mut)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:9px;min-height:40px;font-weight:600;font-size:14px}
+.seg button.on{background:var(--g);color:#fff}
+.sfoot{margin-top:auto;padding:12px 16px;font-size:12px;color:var(--mut)}
+@media(min-width:900px){body.open .app{margin-left:280px}body.open .scrim{display:none}.app{transition:margin .22s ease}}
+/* componentes */
+.btn{border:1px solid var(--ln);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:inherit}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g)}
+.btn.del{color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:36px;padding:0 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.inp,.sel{border:1px solid var(--ln);background:var(--card);border-radius:10px;min-height:44px;padding:0 12px;font-size:16px;width:100%}
+.lbl{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px}
+.box h2{font-size:17px;margin-bottom:8px}
+.pn{display:grid;gap:12px;padding:14px 0 120px}
+.empty{padding:36px 10px;text-align:center;color:var(--mut)}
+.empty b{display:block;font-size:40px;margin-bottom:4px}
+.mut{color:var(--mut);font-size:13px}
+/* adicionar */
+.add{position:sticky;top:56px;z-index:10;background:var(--bg);padding:12px 0 8px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 76px 48px;gap:6px}
+.addf .ib{background:var(--g);color:#fff;width:48px;height:48px;border-radius:12px}
+.addf .inp{min-height:48px}
+.addx{display:flex;gap:6px;margin-top:6px;align-items:center}
+.addx .sel{min-height:38px;font-size:14px;width:auto;flex:1;max-width:220px}
+.sum{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin-top:6px}
+.sum b{color:var(--ink)}
+.prog{height:6px;border-radius:3px;background:var(--ln);overflow:hidden;width:90px;flex:none}.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+/* sugestões */
+.sug{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.sug::-webkit-scrollbar{display:none}
+.sug button{flex:none;border:1px dashed var(--ln);background:var(--card);border-radius:999px;padding:0 12px;min-height:36px;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.sug button:hover{border-color:var(--g);color:var(--g)}
+/* lista */
+.grp{display:flex;align-items:center;gap:8px;font:600 13px/1 Inter,sans-serif;color:var(--mut);margin:14px 2px 6px}
+.grp span{margin-left:auto;font-weight:500}
+.it{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--ln);border-radius:12px;margin-bottom:6px;padding:2px 2px 2px 4px;transition:opacity .2s}
+.ck{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;flex:none;border-radius:10px}
+.ck i{width:26px;height:26px;border-radius:8px;border:2px solid light-dark(#b9cbc0,#3b5a4a);display:grid;place-items:center;transition:.15s}
+.ck i svg{width:18px;height:18px;opacity:0;color:#fff}
+.it.on .ck i{background:var(--ok);border-color:var(--ok)}.it.on .ck i svg{opacity:1}
+.itb{flex:1;border:0;background:transparent;text-align:left;padding:6px 4px;min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.itb b{font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.itb small{font-size:12px;color:var(--mut)}
+.it.on .itb b{text-decoration:line-through;color:var(--mut)}
+.it.on{opacity:.75}
+.qt{font:600 13px/1 Inter,sans-serif;background:var(--soft);color:light-dark(var(--g),#8ee6b8);border-radius:999px;padding:6px 10px;white-space:nowrap;flex:none}
+.x{border:0;background:transparent;width:40px;height:40px;border-radius:10px;font-size:22px;color:var(--mut);flex:none}
+.x:hover{background:light-dark(#fdecea,#3a1a17);color:var(--bad)}
+.cart{margin-top:18px;border-top:2px dashed var(--ln);padding-top:4px}
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 6px 20px rgba(0,0,0,.25);border-radius:999px;min-height:52px;padding:0 22px;font-size:16px}
+@media(min-width:900px){body.open .fab{left:calc(50% + 140px)}}
+/* histórico */
+.kps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:10px 12px}
+.kp b{display:block;white-space:nowrap;font:700 clamp(16px,5vw,22px)/1.1 "Inter Tight",sans-serif;color:light-dark(var(--g),#8ee6b8)}.kp span{font-size:12px;line-height:1.3;display:block;margin-top:4px;color:var(--mut)}
+.hc{background:var(--card);border:1px solid var(--ln);border-radius:14px;border-left:5px solid var(--g2)}
+.hc summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.hc summary::-webkit-details-marker{display:none}
+.hc summary>div{flex:1}
+.hc summary b{display:block;font-size:15px}
+.hc summary small{font-size:13px;color:var(--mut)}
+.hc summary strong{font:700 18px "Inter Tight",sans-serif;white-space:nowrap}
+.hc ul{list-style:none;margin:0;padding:0 14px;columns:2;column-gap:20px;font-size:14px}
+@media(max-width:480px){.hc ul{columns:1}}
+.hc li{padding:4px 0;border-bottom:1px solid var(--ln);break-inside:avoid;display:flex;gap:6px}.hc li small{color:var(--mut);margin-left:auto}
+.hc .row{padding:12px 14px}
+.bars{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px}
+.br .t{height:14px;border-radius:4px;background:var(--ln);overflow:hidden}.br .t i{display:block;height:100%;background:var(--g2)}
+.br b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.top5{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px}.top5 li{display:flex;gap:8px}.top5 li span{margin-left:auto;color:var(--mut)}
+/* diálogos */
+dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,20,12,.5)}
+dialog form{display:grid;gap:12px;padding:18px}
+dialog h2{font-size:19px}
+dialog .row{justify-content:flex-end}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lnkbox{display:flex;gap:6px}.lnkbox .inp{font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:light-dark(#0f2219,#e4f2ea);color:light-dark(#fff,#0f2219);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;z-index:60;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px)}
+.toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
+.toast button{border:0;background:transparent;color:light-dark(#7dffb8,var(--g));font-weight:700;padding:4px}
+.warnbox{border-color:var(--warn);background:light-dark(#fff8e8,#2a2008);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="ib" id="menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <h1 id="ttl">Lista de compras</h1>
+  <span class="net" id="net"><i></i><span>…</span></span>
+  <button class="ib" id="share" aria-label="Compartilhar lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+</header>
+<div class="scrim" id="scrim"></div>
+<aside class="side" id="side">
+  <div class="shd"><span>🛒 Lista de compras</span><button class="ib" id="close" aria-label="Fechar menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="sec nav">
+    <a href="#lista" data-v="lista"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Lista<em id="nl"></em></a>
+    <a href="#historico" data-v="historico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Histórico<em id="nh"></em></a>
+    <a href="#ajustes" data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</a>
+  </nav>
+  <div class="sec"><h4>Tema</h4><div class="seg" id="tema"><button data-t="auto">Auto</button><button data-t="light">Claro</button><button data-t="dark">Escuro</button></div></div>
+  <div class="sfoot" id="sfoot"></div>
+</aside>
+
+<div class="app">
+<main class="wrap" id="v-lista">
+  <div class="add">
+    <form class="addf" id="addf" autocomplete="off">
+      <input class="inp" id="nome" list="dl" placeholder="Adicionar item…" aria-label="Nome do item" enterkeyhint="done">
+      <input class="inp" id="qtd" placeholder="Qtd" aria-label="Quantidade" inputmode="text">
+      <button class="ib" aria-label="Adicionar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </form>
+    <datalist id="dl"></datalist>
+    <div class="addx"><select class="sel" id="cat" aria-label="Categoria"></select><span class="sp"></span><div class="sum" id="sum"></div></div>
+  </div>
+  <div class="sug" id="sug"></div>
+  <div id="lista"></div>
+</main>
+<main class="wrap" id="v-historico" hidden><div class="pn" id="hist"></div></main>
+<main class="wrap" id="v-ajustes" hidden><div class="pn" id="aj"></div></main>
+</div>
+
+<button class="btn pri fab" id="fin" hidden>✓ Finalizar compra</button>
+<div class="toast" id="toast"><span></span><button hidden>Desfazer</button></div>
+
+<dialog id="dNome"><form method="dialog">
+  <h2>Como você se chama?</h2>
+  <p class="mut" style="margin:0">Assim cada um vê quem adicionou ou pegou cada item.</p>
+  <input class="inp" id="nNome" required maxlength="30" placeholder="Ex.: Matheus">
+  <div class="row"><button class="btn pri" value="ok">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dEdit"><form method="dialog">
+  <h2>Editar item</h2>
+  <label class="lbl">Item<input class="inp" id="eNome" required maxlength="60"></label>
+  <div class="g2"><label class="lbl">Quantidade<input class="inp" id="eQtd" maxlength="20"></label>
+  <label class="lbl">Categoria<select class="sel" id="eCat"></select></label></div>
+  <label class="lbl">Observação<input class="inp" id="eObs" maxlength="80" placeholder="Ex.: marca X, sem lactose"></label>
+  <div class="row"><button class="btn del" value="del" formnovalidate>Excluir</button><span class="sp"></span><button class="btn" value="x" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dFin"><form method="dialog">
+  <h2>Finalizar compra</h2>
+  <p class="mut" style="margin:0" id="fTxt"></p>
+  <div class="g2"><label class="lbl">Total pago (R$)<input class="inp" id="fTot" inputmode="decimal" placeholder="Opcional"></label>
+  <label class="lbl">Mercado<input class="inp" id="fMer" list="dlm" maxlength="40" placeholder="Opcional"></label></div>
+  <datalist id="dlm"></datalist>
+  <p class="mut" style="margin:0">Os itens marcados vão para o histórico e saem da lista. Os não marcados continuam.</p>
+  <div class="row"><button class="btn" value="x" formnovalidate>Cancelar</button><button class="btn pri" value="ok">Salvar no histórico</button></div>
+</form></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ====== CONFIGURAÇÃO DO FIREBASE ======
+   Cole aqui o objeto de configuração do seu projeto Firebase (veja o README).
+   Enquanto estiver vazio, o app funciona só neste aparelho (modo local). */
+const FIREBASE_CONFIG={
+  apiKey:"",
+  authDomain:"",
+  projectId:"",
+  storageBucket:"",
+  messagingSenderId:"",
+  appId:""
+};
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LS={get(k,d){try{return localStorage.getItem('lc:'+k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lc:'+k,v)}catch(e){}},j(k,d){try{return JSON.parse(LS.get(k,'null'))??d}catch(e){return d}},sj(k,v){LS.set(k,JSON.stringify(v))}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim();
+const cap=s=>{s=String(s||'').trim().replace(/\s+/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
+const uid=(n=12)=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(n));return [...r].map(x=>a[x%a.length]).join('')};
+const brl=v=>v==null||isNaN(v)?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const fdt=t=>new Date(t).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
+const fhr=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+
+/* ---------- categorias ---------- */
+const CATS=[
+ ['horti','🥬','Hortifruti','banana,maca,laranja,limao,tomate,cebola,alho,batata,batata doce,cenoura,alface,rucula,couve,brocolis,couve flor,abobora,abobrinha,pepino,pimentao,uva,mamao,melancia,melao,abacaxi,manga,morango,abacate,chuchu,beterraba,mandioca,aipim,inhame,cheiro verde,coentro,salsinha,cebolinha,hortela,gengibre,kiwi,pera,maracuja,goiaba,repolho,espinafre,berinjela,quiabo,vagem,milho verde,tangerina,mexerica,ameixa,fruta,verdura,legume,salada'],
+ ['carnes','🥩','Carnes e peixes','carne,frango,peixe,file,patinho,alcatra,picanha,costela,linguica,moida,acem,maminha,salmao,tilapia,camarao,bife,coxa,sobrecoxa,peito de frango,asa,fraldinha,cupim,contrafile,lombo,pernil,bisteca,musculo,coracao,figado,carne moida,hamburguer,almondega'],
+ ['frios','🧀','Frios e laticínios','leite,queijo,presunto,mussarela,muçarela,iogurte,manteiga,margarina,requeijao,ovo,ovos,nata,peito de peru,salame,mortadela,bacon,cream cheese,coalhada,ricota,parmesao,provolone,petit suisse,kefir,salsicha'],
+ ['padaria','🥖','Padaria','pao,paes,pao frances,pao de forma,bolo,torrada,bisnaguinha,rosca,croissant,sonho,pao de queijo,broa,baguete,sanduiche'],
+ ['mercearia','🥫','Mercearia','arroz,feijao,macarrao,acucar,sal,oleo,azeite,farinha,farofa,cafe,molho,molho de tomate,extrato,milho,ervilha,atum,sardinha,biscoito,bolacha,cereal,aveia,granola,leite condensado,creme de leite,fuba,tempero,vinagre,maionese,ketchup,mostarda,chocolate,achocolatado,gelatina,pipoca,lentilha,grao de bico,amendoim,castanha,mel,geleia,doce de leite,fermento,amido,maizena,tapioca,goma,cuscuz,miojo,lasanha seca,caldo,shoyu,azeitona,palmito,pao de mel,bala,chiclete,salgadinho,batata palha,polvilho,leite em po'],
+ ['bebidas','🥤','Bebidas','agua,agua mineral,agua com gas,refrigerante,refri,coca,guarana,suco,cerveja,vinho,cha,energetico,isotonico,cha gelado,agua de coco,whisky,vodka,cachaca,espumante,kombucha'],
+ ['congel','🧊','Congelados','sorvete,pizza,lasanha,nuggets,polpa,batata frita,congelado,congelada,acai,pao de queijo congelado,empanado,gelo'],
+ ['limpeza','🧽','Limpeza','detergente,sabao,sabao em po,amaciante,agua sanitaria,desinfetante,esponja,papel toalha,saco de lixo,lixo,alcool,limpa,vassoura,multiuso,cloro,lava roupa,lava louca,tira manchas,pano,rodo,inseticida,veja,lustra moveis,palha de aco,bombril,limpador,odorizador,pastilha sanitaria'],
+ ['higiene','🧴','Higiene','papel higienico,sabonete,shampoo,xampu,condicionador,creme dental,pasta de dente,escova de dente,fio dental,desodorante,absorvente,fralda,algodao,cotonete,barbeador,lamina,lenco,lenco umedecido,protetor solar,hidratante,enxaguante,creme,cotonetes,curativo,band aid,remedio'],
+ ['pet','🐾','Pet','racao,areia,petisco,sache,pet,tapete higienico,coleira'],
+ ['outros','🛍️','Outros','']
+];
+const CAT=Object.fromEntries(CATS.map(([k,e,n],i)=>[k,{e,n,i}]));
+const KEYS=[];CATS.forEach(([k,,,w])=>w&&w.split(',').forEach(x=>KEYS.push([norm(x),k])));KEYS.sort((a,b)=>b[0].length-a[0].length);
+let learned=LS.j('cats',{});
+const guess=nome=>{const n=norm(nome);if(learned[n])return learned[n];
+  for(const [w,k] of KEYS){if(n===w||n.startsWith(w+' ')||n.startsWith(w+'s ')||n===w+'s'||(' '+n+' ').includes(' '+w+' '))return k}
+  return 'outros'};
+const catOpts=sel=>CATS.map(([k,e,n])=>`<option value="${k}"${k===sel?' selected':''}>${e} ${n}</option>`).join('');
+
+/* ---------- identificação da lista e do usuário ---------- */
+const hp=new URLSearchParams(location.hash.slice(1));
+let LIST=hp.get('l')||LS.get('lista','');
+if(hp.get('l')){LS.set('lista',LIST);history.replaceState(null,'',location.pathname+location.search+'#lista')}
+if(!/^[a-z0-9]{8,32}$/.test(LIST)){LIST=uid(12);LS.set('lista',LIST)}
+let ME=LS.get('nome','');
+const shareURL=()=>location.origin+location.pathname+'#l='+LIST;
+
+/* ---------- armazenamento: nuvem (Firestore) ou local ---------- */
+const CLOUD=!!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.projectId&&window.firebase);
+let itens=[],hist=[],freq=[],pending=false,fromCache=true;
+const store={};
+if(CLOUD){
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db=firebase.firestore();
+  db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+  const base=db.collection('listas').doc(LIST),ci=base.collection('itens'),ch=base.collection('historico');
+  base.set({ativo:Date.now()},{merge:true}).catch(()=>{});
+  store.add=o=>ci.add(o);
+  store.upd=(id,p)=>ci.doc(id).update(p);
+  store.del=id=>ci.doc(id).delete();
+  store.restore=o=>{const {id,...r}=o;return ci.doc(id).set(r)};
+  store.finalizar=(ids,h)=>{const b=db.batch();b.set(ch.doc(),h);ids.forEach(id=>b.delete(ci.doc(id)));return b.commit()};
+  store.delHist=id=>ch.doc(id).delete();
+  store.importHist=arr=>{const b=db.batch();arr.slice(0,450).forEach(h=>{const {id,...r}=h;b.set(id?ch.doc(id):ch.doc(),r)});return b.commit()};
+  ci.onSnapshot({includeMetadataChanges:true},qs=>{itens=qs.docs.map(d=>({id:d.id,...d.data()}));pending=qs.metadata.hasPendingWrites;fromCache=qs.metadata.fromCache;render();net()},e=>toast('Erro: '+e.message));
+  ch.orderBy('data','desc').limit(300).onSnapshot(qs=>{hist=qs.docs.map(d=>({id:d.id,...d.data()}));rebuildLearn();render()},e=>toast('Erro no histórico: '+e.message));
+}else{
+  const ld=()=>{itens=LS.j('itens',[]);hist=LS.j('hist',[]).sort((a,b)=>b.data-a.data);rebuildLearn()};
+  const sv=()=>{LS.sj('itens',itens);LS.sj('hist',hist);rebuildLearn();render()};
+  ld();fromCache=false;
+  store.add=async o=>{itens.push({id:uid(16),...o});sv()};
+  store.upd=async(id,p)=>{const x=itens.find(i=>i.id===id);if(x)Object.assign(x,p);sv()};
+  store.del=async id=>{itens=itens.filter(i=>i.id!==id);sv()};
+  store.restore=async o=>{itens.push(o);sv()};
+  store.finalizar=async(ids,h)=>{itens=itens.filter(i=>!ids.includes(i.id));hist.unshift({id:uid(16),...h});sv()};
+  store.delHist=async id=>{hist=hist.filter(h=>h.id!==id);sv()};
+  store.importHist=async arr=>{const have=new Set(hist.map(h=>h.id));arr.forEach(h=>{if(!have.has(h.id))hist.push({...h,id:h.id||uid(16)})});hist.sort((a,b)=>b.data-a.data);sv()};
+  addEventListener('storage',e=>{if(e.key&&e.key.startsWith('lc:')){ld();render()}});
+}
+
+/* frequência de itens no histórico → sugestões e categorias aprendidas */
+function rebuildLearn(){
+  const m=new Map();
+  hist.forEach(h=>(h.itens||[]).forEach(i=>{const k=norm(i.nome);const o=m.get(k)||{nome:i.nome,cat:i.cat,qtd:i.qtd,n:0,ult:0};o.n++;if((h.data||0)>o.ult){o.ult=h.data;o.nome=i.nome;o.cat=i.cat;o.qtd=i.qtd}m.set(k,o)}));
+  freq=[...m.values()].sort((a,b)=>b.n-a.n||b.ult-a.ult);
+  freq.forEach(f=>{const k=norm(f.nome);if(f.cat&&!learned[k])learned[k]=f.cat});
+}
+
+/* ---------- status de conexão ---------- */
+function net(){
+  const el=$('#net');let c='',t='';
+  if(!CLOUD){c='off';t='Local'}
+  else if(!navigator.onLine){c='off';t='Offline'}
+  else if(pending){c='sync';t='Sincronizando'}
+  else if(fromCache){c='sync';t='Conectando'}
+  else t='Ao vivo';
+  el.className='net '+c;el.lastElementChild.textContent=t;
+}
+addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg,undo){const t=$('#toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!undo;b.onclick=()=>{undo&&undo();t.classList.remove('on')};t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),undo?5000:2600)}
+
+/* ---------- navegação ---------- */
+const view=()=>{const v=(location.hash||'#lista').slice(1);return ['lista','historico','ajustes'].includes(v)?v:'lista'};
+const TITLES={lista:'Lista de compras',historico:'Histórico',ajustes:'Ajustes'};
+function go(){const v=view();$$('main').forEach(m=>m.hidden=m.id!=='v-'+v);$$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#ttl').textContent=TITLES[v];if(innerWidth<900)document.body.classList.remove('open');render();scrollTo(0,0)}
+addEventListener('hashchange',go);
+$('#menu').onclick=()=>document.body.classList.toggle('open');
+$('#close').onclick=$('#scrim').onclick=()=>document.body.classList.remove('open');
+
+/* tema */
+const setTema=t=>{LS.set('tema',t);if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;$$('#tema button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+$$('#tema button').forEach(b=>b.onclick=()=>setTema(b.dataset.t));setTema(LS.get('tema','auto'));
+
+/* ---------- adicionar ---------- */
+const fNome=$('#nome'),fQtd=$('#qtd'),fCat=$('#cat');
+let catManual=false;
+fCat.innerHTML=catOpts('outros');
+fNome.addEventListener('input',()=>{if(!catManual)fCat.value=guess(fNome.value);const f=freq.find(x=>norm(x.nome)===norm(fNome.value));if(f&&!fQtd.value&&f.qtd)fQtd.placeholder=f.qtd;else fQtd.placeholder='Qtd'});
+fCat.addEventListener('change',()=>catManual=true);
+async function addItem(nome,qtd,cat){
+  nome=cap(nome);if(!nome)return;
+  const ex=itens.find(i=>norm(i.nome)===norm(nome));
+  if(ex){if(ex.feito)await store.upd(ex.id,{feito:false,feitoPor:null});if(qtd&&qtd!==ex.qtd)await store.upd(ex.id,{qtd});toast(`"${ex.nome}" já está na lista`);return}
+  cat=cat||guess(nome);
+  if(cat!==guess(nome)){learned[norm(nome)]=cat;LS.sj('cats',learned)}
+  await store.add({nome,qtd:qtd||'',cat,obs:'',feito:false,por:ME,em:Date.now()});
+}
+$('#addf').onsubmit=e=>{e.preventDefault();const n=fNome.value.trim();if(!n){fNome.focus();return}
+  addItem(n,fQtd.value.trim(),fCat.value).catch(er=>toast('Erro: '+er.message));
+  fNome.value='';fQtd.value='';fQtd.placeholder='Qtd';catManual=false;fCat.value='outros';fNome.focus()};
+
+/* ---------- ações nos itens ---------- */
+$('#lista').addEventListener('click',e=>{
+  const it=e.target.closest('.it');if(!it)return;const id=it.dataset.id,o=itens.find(i=>i.id===id);if(!o)return;
+  if(e.target.closest('.ck')){navigator.vibrate?.(15);store.upd(id,o.feito?{feito:false,feitoPor:null}:{feito:true,feitoPor:ME,feitoEm:Date.now()})}
+  else if(e.target.closest('.x')){store.del(id);toast(`"${o.nome}" removido`,()=>store.restore(o))}
+  else if(e.target.closest('.itb'))editar(o);
+});
+$('#sug').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=freq[+b.dataset.i];if(f)addItem(f.nome,f.qtd,f.cat)});
+
+function editar(o){
+  const d=$('#dEdit');$('#eNome').value=o.nome;$('#eQtd').value=o.qtd||'';$('#eCat').innerHTML=catOpts(o.cat);$('#eObs').value=o.obs||'';
+  d.returnValue='';d.showModal();
+  d.onclose=()=>{
+    if(d.returnValue==='del'){store.del(o.id);toast(`"${o.nome}" removido`,()=>store.restore(o))}
+    else if(d.returnValue==='ok'){const nome=cap($('#eNome').value),cat=$('#eCat').value;if(!nome)return;
+      if(cat!==guess(nome)){learned[norm(nome)]=cat;LS.sj('cats',learned)}
+      store.upd(o.id,{nome,qtd:$('#eQtd').value.trim(),cat,obs:$('#eObs').value.trim()})}
+  };
+}
+
+/* ---------- finalizar compra ---------- */
+$('#fin').onclick=()=>{
+  const feitos=itens.filter(i=>i.feito);if(!feitos.length)return;
+  const d=$('#dFin');$('#fTxt').textContent=`${feitos.length} ${feitos.length>1?'itens marcados':'item marcado'}.`;$('#fTot').value='';$('#fMer').value=LS.get('mercado','');
+  $('#dlm').innerHTML=[...new Set(hist.map(h=>h.mercado).filter(Boolean))].map(m=>`<option value="${esc(m)}">`).join('');
+  d.returnValue='';d.showModal();
+  d.onclose=()=>{if(d.returnValue!=='ok')return;
+    const tv=$('#fTot').value.replace(/[^\d,.-]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'),total=tv?Math.round(parseFloat(tv)*100)/100:null;
+    const mercado=$('#fMer').value.trim();LS.set('mercado',mercado);
+    const h={data:Date.now(),por:ME,mercado,total:isNaN(total)?null:total,itens:feitos.map(i=>({nome:i.nome,qtd:i.qtd||'',cat:i.cat,por:i.feitoPor||''}))};
+    store.finalizar(feitos.map(i=>i.id),h).then(()=>toast('Compra salva no histórico 🎉')).catch(e=>toast('Erro: '+e.message));
+  };
+};
+
+/* ---------- renderização ---------- */
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>';
+function itemHTML(i){
+  const sub=[i.obs,i.feito?(i.feitoPor?`✓ ${i.feitoPor}`:''):(i.por&&i.por!==ME?`por ${i.por}`:'')].filter(Boolean).map(esc).join(' · ');
+  return `<div class="it${i.feito?' on':''}" data-id="${i.id}"><button class="ck" aria-label="${i.feito?'Desmarcar':'Marcar'} ${esc(i.nome)}"><i>${CHECK}</i></button><button class="itb"><b>${esc(i.nome)}</b>${sub?`<small>${sub}</small>`:''}</button>${i.qtd?`<span class="qt">${esc(i.qtd)}</span>`:''}<button class="x" aria-label="Remover ${esc(i.nome)}">×</button></div>`;
+}
+function renderLista(){
+  const abertos=itens.filter(i=>!i.feito),feitos=itens.filter(i=>i.feito).sort((a,b)=>(b.feitoEm||0)-(a.feitoEm||0));
+  const by={};abertos.forEach(i=>(by[i.cat in CAT?i.cat:'outros']??=[]).push(i));
+  let h='';
+  Object.keys(by).sort((a,b)=>CAT[a].i-CAT[b].i).forEach(k=>{
+    by[k].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+    h+=`<div class="grp">${CAT[k].e} ${CAT[k].n}<span>${by[k].length}</span></div>`+by[k].map(itemHTML).join('');
+  });
+  if(feitos.length)h+=`<div class="cart"><div class="grp">🛒 No carrinho<span>${feitos.length}</span></div>${feitos.map(itemHTML).join('')}</div>`;
+  if(!itens.length)h=`<div class="empty"><b>🛒</b>Lista vazia.<br>Adicione o primeiro item aí em cima.${hist.length?'<br>Ou toque numa sugestão.':''}</div>`;
+  $('#lista').innerHTML=h;
+  const tot=itens.length,ok=feitos.length;
+  $('#sum').innerHTML=tot?`<span><b>${ok}</b>/${tot}</span><div class="prog"><i style="width:${tot?ok/tot*100:0}%"></i></div>`:'';
+  const on=new Set(itens.map(i=>norm(i.nome)));
+  $('#sug').innerHTML=freq.map((f,i)=>on.has(norm(f.nome))?'':`<button data-i="${i}">+ ${esc(f.nome)}</button>`).filter(Boolean).slice(0,15).join('');
+  $('#dl').innerHTML=freq.slice(0,200).map(f=>`<option value="${esc(f.nome)}">`).join('');
+  $('#fin').hidden=!(ok&&view()==='lista');
+  $('#fin').textContent=`✓ Finalizar compra (${ok})`;
+  $('#nl').textContent=abertos.length||'';
+}
+function renderHist(){
+  const el=$('#hist');
+  if(!hist.length){el.innerHTML='<div class="empty"><b>🧾</b>Nenhuma compra ainda.<br>Quando terminar o mercado, toque em <b>Finalizar compra</b> e ela aparece aqui.</div>';return}
+  const now=new Date(),mk=d=>d.getFullYear()*12+d.getMonth(),cur=mk(now);
+  const mes=hist.filter(h=>mk(new Date(h.data))===cur);
+  const gm=mes.reduce((s,h)=>s+(h.total||0),0);
+  const meses=[];for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);meses.push({k:mk(d),l:d.toLocaleDateString('pt-BR',{month:'short'}).replace('.',''),v:0})}
+  hist.forEach(h=>{const m=meses.find(x=>x.k===mk(new Date(h.data)));if(m)m.v+=h.total||0});
+  const mx=Math.max(...meses.map(m=>m.v),1);
+  let s=`<div class="kps"><div class="kp"><b>${mes.length}</b><span>compras este mês</span></div><div class="kp"><b>${gm?brl(gm).replace(',00',''):'—'}</b><span>gasto este mês</span></div><div class="kp"><b>${hist.length}</b><span>compras no total</span></div></div>`;
+  if(meses.some(m=>m.v))s+=`<div class="box"><h2>Gasto por mês</h2><div class="bars">${meses.map(m=>`<div class="br"><span>${m.l}</span><div class="t"><i style="width:${m.v/mx*100}%"></i></div><b>${m.v?brl(m.v):'—'}</b></div>`).join('')}</div></div>`;
+  if(freq.length>2)s+=`<div class="box"><h2>Mais comprados</h2><ol class="top5">${freq.slice(0,5).map(f=>`<li>${CAT[f.cat]?.e||'🛍️'} ${esc(f.nome)}<span>${f.n}×</span></li>`).join('')}</ol></div>`;
+  s+=hist.map(h=>`<details class="hc"><summary><div><b>${fdt(h.data)} · ${fhr(h.data)}</b><small>${(h.itens||[]).length} itens${h.mercado?' · '+esc(h.mercado):''}${h.por?' · '+esc(h.por):''}</small></div><strong>${h.total!=null?brl(h.total):''}</strong></summary>
+    <ul>${(h.itens||[]).map(i=>`<li>${CAT[i.cat]?.e||'🛍️'} ${esc(i.nome)}${i.qtd?`<small>${esc(i.qtd)}</small>`:''}</li>`).join('')}</ul>
+    <div class="row"><button class="btn sm" data-rep="${h.id}">↻ Repetir itens na lista</button><span class="sp"></span><button class="btn sm del" data-dh="${h.id}">Excluir</button></div></details>`).join('');
+  el.innerHTML=s;
+  $('#nh').textContent=hist.length||'';
+}
+$('#hist').addEventListener('click',async e=>{
+  const r=e.target.closest('[data-rep]'),d=e.target.closest('[data-dh]');
+  if(r){const h=hist.find(x=>x.id===r.dataset.rep);if(!h)return;const on=new Set(itens.map(i=>norm(i.nome)));let n=0;
+    for(const i of h.itens||[])if(!on.has(norm(i.nome))){await addItem(i.nome,i.qtd,i.cat);n++}
+    toast(n?`${n} itens adicionados à lista`:'Todos já estão na lista')}
+  if(d){if(d.dataset.sure){const h=hist.find(x=>x.id===d.dataset.dh);store.delHist(d.dataset.dh);toast('Compra excluída do histórico',h?()=>store.importHist([h]):null)}else{d.dataset.sure=1;d.textContent='Confirmar exclusão'}}
+});
+
+function renderAjustes(){
+  $('#aj').innerHTML=`
+  <div class="box"><h2>Seu nome</h2><div class="lnkbox"><input class="inp" id="aNome" value="${esc(ME)}" maxlength="30"><button class="btn pri" id="aNomeOk">Salvar</button></div></div>
+  <div class="box"><h2>Compartilhar a lista</h2>
+    ${CLOUD?`<p class="mut" style="margin-top:0">Mande este link para quem vai usar a lista junto com você. Quem abrir vê e edita a mesma lista, em tempo real.</p>
+    <div class="lnkbox"><input class="inp" id="aLink" readonly value="${esc(shareURL())}"><button class="btn" id="aCopy">Copiar</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="aShare">Enviar pelo WhatsApp / outros</button></div>
+    <p class="mut">Qualquer pessoa com esse link consegue abrir a lista, então só mande para quem você quiser.</p>`
+    :`<div class="box warnbox">O Firebase ainda não foi configurado, então a lista está salva <b>só neste aparelho</b>. Para usar em tempo real com outra pessoa, siga o passo a passo do README e cole a configuração no <code>index.html</code>.</div>`}
+  </div>
+  <div class="box"><h2>Backup do histórico</h2>
+    <p class="mut" style="margin-top:0">${CLOUD?'Os dados ficam no Firebase e com uma cópia no celular (funciona sem internet). ':'Os dados ficam no armazenamento do navegador deste celular. '}Para guardar uma cópia extra, exporte e salve no Google Drive.</p>
+    <div class="row"><button class="btn" id="aExp">⬇ Exportar backup</button><label class="btn">⬆ Importar backup<input type="file" id="aImp" accept="application/json,.json" hidden></label></div>
+  </div>
+  <div class="box"><h2>Sobre</h2><p class="mut" style="margin:0">Modo: <b>${CLOUD?'Nuvem (Firebase), tempo real':'Local'}</b><br>Código da lista: <code>${LIST}</code><br>${itens.length} itens na lista · ${hist.length} compras no histórico</p>
+    ${CLOUD?'<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Entrar em outra lista</summary><div class="lnkbox" style="margin-top:8px"><input class="inp" id="aCod" placeholder="Cole o link ou o código"><button class="btn" id="aCodOk">Entrar</button></div></details>':''}</div>`;
+  $('#aNomeOk').onclick=()=>{const v=$('#aNome').value.trim();if(v){ME=v;LS.set('nome',v);toast('Nome salvo')}};
+  if(CLOUD){
+    $('#aCopy').onclick=()=>{navigator.clipboard?.writeText(shareURL()).then(()=>toast('Link copiado')).catch(()=>{$('#aLink').select()})};
+    $('#aShare').onclick=compartilhar;
+    $('#aCodOk').onclick=()=>{const v=$('#aCod').value.trim(),m=v.match(/l=([a-z0-9]{8,32})/)||v.match(/^([a-z0-9]{8,32})$/);if(!m){toast('Código inválido');return}LS.set('lista',m[1]);location.hash='#lista';location.reload()};
+  }
+  $('#aExp').onclick=exportar;
+  $('#aImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const arr=(d.historico||[]).filter(h=>h&&h.data&&Array.isArray(h.itens));await store.importHist(arr);toast(`${arr.length} compras importadas`)}catch(er){toast('Arquivo inválido')}e.target.value=''};
+}
+async function exportar(){
+  const data={app:'lista-de-compras',versao:1,exportado:new Date().toISOString(),lista:LIST,itens,historico:hist};
+  const nome=`compras-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const file=new File([JSON.stringify(data,null,1)],nome,{type:'application/json'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Backup da lista de compras'});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function compartilhar(){
+  if(!CLOUD){location.hash='#ajustes';return}
+  const txt='Nossa lista de compras 🛒 — abre aqui que a gente edita junto:';
+  if(navigator.share){try{await navigator.share({title:'Lista de compras',text:txt,url:shareURL()});return}catch(e){if(e.name==='AbortError')return}}
+  open('https://wa.me/?text='+encodeURIComponent(txt+' '+shareURL()),'_blank');
+}
+$('#share').onclick=compartilhar;
+
+function render(){const v=view();if(v==='lista')renderLista();else{$('#fin').hidden=true;if(v==='historico')renderHist();else if(v==='ajustes'&&!document.activeElement?.closest('#aj'))renderAjustes()}
+  $('#nl').textContent=itens.filter(i=>!i.feito).length||'';$('#nh').textContent=hist.length||'';
+  $('#sfoot').textContent=CLOUD?'Sincronizado com o Firebase':'Salvo só neste aparelho';}
+
+/* ---------- início ---------- */
+if(!ME){const d=$('#dNome');d.showModal();d.addEventListener('close',()=>{const v=$('#nNome').value.trim();ME=v||'Eu';LS.set('nome',ME);render()});d.addEventListener('cancel',e=>e.preventDefault())}
+if(innerWidth>=900)document.body.classList.add('open');
+net();go();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
