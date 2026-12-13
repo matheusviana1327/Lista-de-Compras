@@ -17,6 +17,8 @@ Mesma estrutura do app *Chamada*: um único `index.html`, instalável no celular
   - **Variáveis**: gasolina, farmácia, delivery… com data, categoria (escolhida sozinha pela descrição) e forma de pagamento.
   - **Mercado**: as compras finalizadas na Lista entram sozinhas.
   - Total do mês, previsto com as contas a pagar, comparação com o mês anterior e gasto por categoria.
+- **Cartões**: cadastre cada cartão com dia de fechamento e vencimento. Cada compra (à vista ou parcelada) entra na fatura certa; dá para ver a previsão da fatura de cada mês, o limite usado e marcar a fatura como paga. Assinaturas no cartão entram todo mês sozinhas, e o mercado pago no cartão vai direto para a fatura.
+- **Receitas**: salário de cada pessoa com adiantamento no dia 15 e restante no último dia útil (considera fins de semana e feriados nacionais). Ao receber, lance o valor exato (hora extra, descontos) e veja a diferença do previsto. Outros recebimentos (13º, férias, freela…) também entram. Mostra a sobra prevista do mês (receitas − gastos).
 - **Histórico**: compras passadas, gasto por mês, itens mais comprados e o botão "Repetir itens na lista".
 - **Sugestões rápidas**: os itens que vocês mais compram aparecem como botões para adicionar com um toque.
 - **Backup**: exporta um arquivo `.json` (dá para salvar direto no Google Drive pelo menu de compartilhar do celular) e importa de volta.
