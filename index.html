@@ -619,7 +619,12 @@ if(innerWidth>=900)document.body.classList.add('open');
 const atalho=location.hash;if(atalho==='#add'||atalho==='#voz')history.replaceState(null,'',location.pathname+'#lista');
 net();go();
 if(atalho==='#add')setTimeout(()=>abrirFolha(true),300);else if(atalho==='#voz')setTimeout(()=>{abrirFolha(false);ouvir()},300);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  // quando sai versão nova, recarrega sozinho (só se nada estiver sendo digitado)
+  const tinhaSW=!!navigator.serviceWorker.controller;let recarregou=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!tinhaSW||recarregou)return;recarregou=true;if(!shOpen())location.reload();else toast('Nova versão disponível — feche e abra o app')});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{const up=()=>reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});setInterval(up,30*60*1000)}).catch(()=>{});
+}
 }
 </script>
 </body>
