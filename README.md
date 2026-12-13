@@ -5,7 +5,7 @@ Mesma estrutura do app *Chamada*: um único `index.html`, instalável no celular
 
 ## O que faz
 
-- **Adicionar itens** com quantidade. A categoria (Hortifruti, Carnes, Limpeza…) é preenchida sozinha e o app aprende quando você corrige.
+- **Adicionar itens** pelo balão verde (igual ao de nova conversa do WhatsApp), digitando ou **por voz** ("2 quilos de arroz, leite e meia dúzia de ovos"). A categoria (Hortifruti, Carnes, Limpeza…) é preenchida sozinha e o app aprende quando você corrige.
 - **Tempo real**: o que um adiciona ou marca aparece no celular do outro na hora, com o nome de quem adicionou ou pegou o item.
 - **Funciona sem internet** dentro do mercado: as mudanças ficam guardadas no celular e sincronizam quando o sinal volta.
 - **Marcar no carrinho** → **Finalizar compra**: os itens marcados vão para o histórico (com total pago e mercado, ambos opcionais). Os não marcados continuam na lista.
