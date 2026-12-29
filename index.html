@@ -292,6 +292,7 @@ dialog::backdrop,.shbg,.scrim{background:light-dark(rgba(20,30,25,.28),rgba(0,0,
 .inp,.sel{background:var(--card);border-color:var(--ln)}
 .inp:focus,.sel:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px var(--soft)}
 :focus-visible{outline-color:var(--g2)}
+.codebig{font:700 26px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;text-align:center;padding:14px;border:1px dashed var(--softb);background:var(--soft);border-radius:14px;color:var(--g)}
 </style>
 </head>
 <body>
@@ -541,6 +542,7 @@ let LIST=hp.get('l')||LS.get('lista','');
 if(hp.get('l')){LS.set('lista',LIST);history.replaceState(null,'',location.pathname+location.search+'#lista')}
 if(!/^[a-z0-9]{8,32}$/.test(LIST)){LIST=uid(12);LS.set('lista',LIST)}
 let ME=LS.get('nome','');
+const fmtCod=c=>c.toUpperCase().match(/.{1,4}/g).join('-');
 const shareURL=()=>location.origin+location.pathname+'#l='+LIST;
 
 /* ---------- armazenamento: nuvem (Firestore) ou local ---------- */
@@ -562,6 +564,13 @@ if(CLOUD){
   store.delHist=id=>ch.doc(id).delete();
   store.importHist=arr=>{const b=db.batch();arr.slice(0,450).forEach(h=>{const {id,...r}=h;b.set(id?ch.doc(id):ch.doc(),r)});return b.commit()};
   ci.onSnapshot({includeMetadataChanges:true},qs=>{itens=qs.docs.map(d=>({id:d.id,...d.data()}));pending=qs.metadata.hasPendingWrites;fromCache=qs.metadata.fromCache;render();net()},e=>toast('Erro: '+e.message));
+  store.copiarPara=async cod=>{const nb=db.collection('listas').doc(cod);const ops=[];
+    itens.forEach(({id,...r})=>ops.push([nb.collection('itens').doc(id),r]));
+    hist.forEach(({id,...r})=>ops.push([nb.collection('historico').doc(id),r]));
+    COLS.forEach(n=>DB[n].forEach(({id,...r})=>ops.push([nb.collection(n).doc(id),r])));
+    await nb.set({ativo:Date.now()},{merge:true});
+    for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([r,o])=>b.set(r,o,{merge:true}));await b.commit()}
+    return ops.length};
   store.cadd=(n,o,id)=>{const r=id?base.collection(n).doc(id):base.collection(n).doc();r.set(o).catch(e=>toast('Erro: '+e.message));return r.id};
   store.cupd=(n,id,p)=>base.collection(n).doc(id).update(p).catch(e=>toast('Erro: '+e.message));
   store.cdel=(n,id)=>base.collection(n).doc(id).delete().catch(e=>toast('Erro: '+e.message));
@@ -1173,9 +1182,13 @@ function renderAjustes(){
   ${standalone()?'':'<div class="box"><h2>Aplicativo</h2><p class="mut" style="margin-top:0">Instale para ter o ícone na tela inicial e abrir em tela cheia, como um app.</p><button class="btn pri" id="aInst">📲 Instalar o app</button></div>'}
   <div class="box"><h2>Valores</h2><label class="row" style="gap:10px;cursor:pointer"><input type="checkbox" id="aPP" style="width:22px;height:22px" ${LS.get('pedePreco','1')==='1'?'checked':''}><span>Perguntar o valor quando marcar um item no carrinho</span></label></div>
   <div class="box"><h2>Compartilhar a lista</h2>
-    ${CLOUD?`<p class="mut" style="margin-top:0">Mande este link para quem vai usar a lista junto com você. Quem abrir vê e edita a mesma lista, em tempo real.</p>
-    <div class="lnkbox"><input class="inp" id="aLink" readonly value="${esc(shareURL())}"><button class="btn" id="aCopy">Copiar</button></div>
-    <div class="row" style="margin-top:8px"><button class="btn pri" id="aShare">Enviar pelo WhatsApp / outros</button></div>
+    ${CLOUD?`<p class="mut" style="margin-top:0">Para os dois verem a mesma lista, o <b>código precisa ser igual</b> nos dois celulares.</p>
+    <div class="codebig">${fmtCod(LIST)}</div>
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="aShare">Enviar pelo WhatsApp / outros</button><button class="btn" id="aCopy">Copiar link</button></div>
+    <h3 style="margin:18px 0 6px;font-size:15px">Entrar na lista de outra pessoa</h3>
+    <p class="mut" style="margin-top:0">Se o código do outro celular for diferente, cole aqui o link ou o código dele.</p>
+    <div class="lnkbox"><input class="inp" id="aCod" placeholder="Link ou código (ex.: ${fmtCod(LIST).slice(0,4)}-…)" autocapitalize="characters" autocomplete="off"><button class="btn pri" id="aCodOk">Entrar</button></div>
+    <label class="row" style="gap:10px;cursor:pointer;margin-top:8px"><input type="checkbox" id="aLevar" checked style="width:22px;height:22px"><span>Levar junto o que já está neste celular (itens, histórico e finanças)</span></label>
     <p class="mut">Qualquer pessoa com esse link consegue abrir a lista, então só mande para quem você quiser.</p>`
     :`<div class="box warnbox">O Firebase ainda não foi configurado, então a lista está salva <b>só neste aparelho</b>. Para usar em tempo real com outra pessoa, siga o passo a passo do README e cole a configuração no <code>index.html</code>.</div>`}
   </div>
@@ -1183,16 +1196,21 @@ function renderAjustes(){
     <p class="mut" style="margin-top:0">${CLOUD?'Os dados ficam no Firebase e com uma cópia no celular (funciona sem internet). ':'Os dados ficam no armazenamento do navegador deste celular. '}Para guardar uma cópia extra, exporte e salve no Google Drive.</p>
     <div class="row"><button class="btn" id="aExp">⬇ Exportar backup</button><label class="btn">⬆ Importar backup<input type="file" id="aImp" accept="application/json,.json" hidden></label></div>
   </div>
-  <div class="box"><h2>Sobre</h2><p class="mut" style="margin:0">Modo: <b>${CLOUD?'Nuvem (Firebase), tempo real':'Local'}</b><br>Código da lista: <code>${LIST}</code><br>${itens.length} itens na lista · ${hist.length} compras no histórico</p>
-    ${CLOUD?'<details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Entrar em outra lista</summary><div class="lnkbox" style="margin-top:8px"><input class="inp" id="aCod" placeholder="Cole o link ou o código"><button class="btn" id="aCodOk">Entrar</button></div></details>':''}</div>`;
+  <div class="box"><h2>Sobre</h2><p class="mut" style="margin:0">Modo: <b>${CLOUD?'Nuvem (Firebase), tempo real':'Local'}</b><br>Código da lista: <b>${fmtCod(LIST)}</b><br>${itens.length} itens na lista · ${hist.length} compras no histórico</p>
+</div>`;
   $$('#aTema button').forEach(b=>{b.classList.toggle('on',b.dataset.t===LS.get('tema','auto'));b.onclick=()=>{setTema(b.dataset.t);$$('#aTema button').forEach(x=>x.classList.toggle('on',x===b))}});
   if($('#aInst'))$('#aInst').onclick=instalar;
   $('#aPP').onchange=e=>{LS.set('pedePreco',e.target.checked?'1':'0');toast(e.target.checked?'Vai perguntar o valor ao marcar':'Não vai mais perguntar — use o "+ R$" no item')};
   $('#aNomeOk').onclick=()=>{const v=$('#aNome').value.trim();if(v){ME=v;LS.set('nome',v);toast('Nome salvo')}};
   if(CLOUD){
-    $('#aCopy').onclick=()=>{navigator.clipboard?.writeText(shareURL()).then(()=>toast('Link copiado')).catch(()=>{$('#aLink').select()})};
+    $('#aCopy').onclick=()=>{navigator.clipboard?.writeText(shareURL()).then(()=>toast('Link copiado')).catch(()=>prompt('Copie o link:',shareURL()))};
     $('#aShare').onclick=compartilhar;
-    $('#aCodOk').onclick=()=>{const v=$('#aCod').value.trim(),m=v.match(/l=([a-z0-9]{8,32})/)||v.match(/^([a-z0-9]{8,32})$/);if(!m){toast('Código inválido');return}LS.set('lista',m[1]);location.hash='#lista';location.reload()};
+    $('#aCodOk').onclick=async()=>{const v=$('#aCod').value.trim(),m=v.match(/l=([a-z0-9]{8,32})/i);const cod=(m?m[1]:v.replace(/[^a-z0-9]/gi,'')).toLowerCase();
+      if(!/^[a-z0-9]{8,32}$/.test(cod)){toast('Código inválido');return}
+      if(cod===LIST){toast('Este celular já está nessa lista ✔');return}
+      const b=$('#aCodOk');b.disabled=true;b.textContent='Entrando…';
+      try{if($('#aLevar').checked)await store.copiarPara(cod)}catch(e){b.disabled=false;b.textContent='Entrar';toast('Não consegui levar os dados: '+e.message);return}
+      LS.set('lista',cod);location.hash='#lista';location.reload()};
   }
   $('#aExp').onclick=exportar;
   $('#aImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const arr=(d.historico||[]).filter(h=>h&&h.data&&Array.isArray(h.itens));['cartoes','rendas','fixos','gastos','receitas'].forEach(n=>(d[n]||[]).forEach(x=>{if(x&&x.id&&!DB[n].some(y=>y.id===x.id)){const {id,...r}=x;store.cadd(n,r,id)}}));await store.importHist(arr);toast(`${arr.length} compras importadas`)}catch(er){toast('Arquivo inválido')}e.target.value=''};
